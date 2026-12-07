@@ -23,7 +23,7 @@ jobs:
       # pinned explicitly here too so CI doesn't silently rely on the shared
       # workflow's default if that default ever changes.
       coverage-threshold: '40'
-      # Mypy baseline ratchet (petrosa-shared-workflows#34): fail when the error count
-      # exceeds .github/mypy-baseline.txt (measured with mypy 1.15.0, 7 errors).
+      # Mypy baseline ratchet (petrosa-shared-workflows#34): fail when the
+      # error count exceeds .github/mypy-baseline.txt (mypy 1.15.0, 7 errors).
       mypy-ratchet: true
     secrets: inherit
