@@ -21,14 +21,17 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
+# uv installs the locked runtime dependencies (petrosa_k8s#1646)
+COPY --from=ghcr.io/astral-sh/uv:0.11.24 /uv /bin/uv
+
 # Create virtual environment
 RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+ENV PATH="/opt/venv/bin:$PATH" \
+    UV_PROJECT_ENVIRONMENT=/opt/venv
 
-# Copy requirements first for better caching
-COPY requirements.txt .
-RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
+# Install runtime dependencies exactly as pinned in uv.lock
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project
 
 # Production stage
 FROM python:3.11-slim AS production
@@ -76,13 +79,17 @@ WORKDIR /app
 COPY --chown=appuser:appuser . .
 
 # Install the package in development mode
-RUN pip install -e .
+# --no-deps keeps the locked versions (the lock already holds every dependency)
+RUN pip install --no-deps -e .
 
 # Create necessary directories
 RUN mkdir -p logs tmp && \
     chown -R appuser:appuser /app
 
 # Install OpenTelemetry auto-instrumentation
+# shortcut: this extra install is not in uv.lock. It exists only in the slim
+# production/development targets, which no deploy builds (deploy builds the last
+# stage, alpine-production). Move it into the lock if a slim target ships.
 # This enables automatic instrumentation of Python applications
 # The opentelemetry-instrument command will be available for use
 RUN pip install opentelemetry-distro opentelemetry-exporter-otlp-proto-grpc \
@@ -164,14 +171,17 @@ RUN apk add --no-cache \
     musl-dev \
     libffi-dev
 
+# uv installs the locked runtime dependencies (petrosa_k8s#1646)
+COPY --from=ghcr.io/astral-sh/uv:0.11.24 /uv /bin/uv
+
 # Create virtual environment
 RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+ENV PATH="/opt/venv/bin:$PATH" \
+    UV_PROJECT_ENVIRONMENT=/opt/venv
 
-# Copy and install requirements
-COPY requirements.txt .
-RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
+# Install runtime dependencies exactly as pinned in uv.lock
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project
 
 # Final alpine stage
 FROM python:3.11-alpine AS alpine-production

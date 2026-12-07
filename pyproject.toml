@@ -29,7 +29,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: System :: Networking",
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"  # soupsieve releases without open CVEs need 3.11.5+
 dependencies = [
     "websockets>=12.0",
     "nats-py>=2.0.0",
@@ -45,6 +45,7 @@ dependencies = [
     "python-dateutil>=2.8.2",
     "cryptography>=41.0.0",
     "aiohttp>=3.8.0",
+    "prometheus-client>=0.19.0",
 ]
 
 [project.optional-dependencies]
@@ -57,7 +58,7 @@ dev = [
     "jupyter==1.0.0",
     "locust==2.17.0",
     "mypy==1.15.0",
-    "notebook==7.0.6",
+    "notebook==7.6.3",
     "pre-commit==4.1.0",
     "pytest==7.4.4",
     "pytest-asyncio==0.23.5",
@@ -72,7 +73,6 @@ dev = [
     "types-python-dateutil==2.8.19.20240106",
     "types-PyYAML==6.0.12.12",
     "types-requests==2.31.0.20240125",
-    "websockets[test]>=12.0",
     "asynctest>=0.13.0",
 ]
 
@@ -81,7 +81,6 @@ test = [
     "pytest-asyncio>=0.23.5",
     "pytest-cov>=4.1.0",
     "pytest-mock>=3.12.0",
-    "websockets[test]>=12.0",
     "asynctest>=0.13.0",
 ]
 

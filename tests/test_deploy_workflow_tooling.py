@@ -92,6 +92,7 @@ def test_changed_file_table() -> None:
         "socket_client/handlers/orders.py",
         "constants.py",
         "requirements.txt",
+        "uv.lock",
         "requirements-dev.txt",
         "Dockerfile",
         "pyproject.toml",
@@ -135,7 +136,7 @@ def _copy_sources() -> list[str]:
 def test_every_dockerfile_copy_input_still_triggers() -> None:
     patterns = _image_filter()
     sources = _copy_sources()
-    assert "requirements.txt" in sources and "." in sources
+    assert "uv.lock" in sources and "." in sources
     for src in sources:
         if src == ".":
             continue  # the whole tree: checked per top-level entry below
@@ -161,5 +162,5 @@ def test_whole_tree_copy_triggers_for_every_top_level_entry_outside_the_non_imag
 
 def test_the_dockerfile_and_dependency_files_are_image_inputs() -> None:
     patterns = _image_filter()
-    for path in ("Dockerfile", "requirements.txt", "pyproject.toml"):
+    for path in ("Dockerfile", "requirements.txt", "uv.lock", "pyproject.toml"):
         assert _is_image(path, patterns), path
