@@ -229,3 +229,4 @@ docs/build/
 # Local development
 .local/
 local/
+coverage.json
