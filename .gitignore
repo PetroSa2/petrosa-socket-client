@@ -181,7 +181,6 @@ tmp/
 .env.testing
 
 # Docker
-.dockerignore
 
 # Kubernetes
 k8s/secrets-*.yaml
