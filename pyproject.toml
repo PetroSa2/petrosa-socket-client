@@ -46,6 +46,20 @@ dependencies = [
     "cryptography>=41.0.0",
     "aiohttp>=3.8.0",
     "prometheus-client>=0.19.0",
+    # Instrumentations that `opentelemetry-bootstrap -a install` used to add at
+    # image build time; locked so the image keeps them (petrosa_k8s#1646).
+    "opentelemetry-instrumentation-aiohttp-client==0.67b1",
+    "opentelemetry-instrumentation-aiohttp-server==0.67b1",
+    "opentelemetry-instrumentation-asyncio==0.67b1",
+    "opentelemetry-instrumentation-dbapi==0.67b1",
+    "opentelemetry-instrumentation-exceptions==0.67b1",
+    "opentelemetry-instrumentation-grpc==0.67b1",
+    "opentelemetry-instrumentation-sqlite3==0.67b1",
+    "opentelemetry-instrumentation-structlog==0.67b1",
+    "opentelemetry-instrumentation-threading==0.67b1",
+    "opentelemetry-instrumentation-tortoiseorm==0.67b1",
+    "opentelemetry-instrumentation-urllib==0.67b1",
+    "opentelemetry-instrumentation-wsgi==0.67b1",
 ]
 
 [project.optional-dependencies]

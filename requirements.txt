@@ -54,9 +54,21 @@ opentelemetry-api==1.46.1
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-aiohttp-client
+    #   opentelemetry-instrumentation-aiohttp-server
+    #   opentelemetry-instrumentation-asyncio
+    #   opentelemetry-instrumentation-dbapi
+    #   opentelemetry-instrumentation-exceptions
+    #   opentelemetry-instrumentation-grpc
     #   opentelemetry-instrumentation-logging
     #   opentelemetry-instrumentation-requests
+    #   opentelemetry-instrumentation-sqlite3
+    #   opentelemetry-instrumentation-structlog
+    #   opentelemetry-instrumentation-threading
+    #   opentelemetry-instrumentation-tortoiseorm
+    #   opentelemetry-instrumentation-urllib
     #   opentelemetry-instrumentation-urllib3
+    #   opentelemetry-instrumentation-wsgi
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
     #   petrosa-otel
@@ -76,15 +88,53 @@ opentelemetry-exporter-otlp-proto-http==1.46.1
     # via petrosa-otel
 opentelemetry-instrumentation==0.67b1
     # via
+    #   opentelemetry-instrumentation-aiohttp-client
+    #   opentelemetry-instrumentation-aiohttp-server
+    #   opentelemetry-instrumentation-asyncio
+    #   opentelemetry-instrumentation-dbapi
+    #   opentelemetry-instrumentation-exceptions
+    #   opentelemetry-instrumentation-grpc
     #   opentelemetry-instrumentation-logging
     #   opentelemetry-instrumentation-requests
+    #   opentelemetry-instrumentation-sqlite3
+    #   opentelemetry-instrumentation-structlog
+    #   opentelemetry-instrumentation-threading
+    #   opentelemetry-instrumentation-tortoiseorm
+    #   opentelemetry-instrumentation-urllib
     #   opentelemetry-instrumentation-urllib3
+    #   opentelemetry-instrumentation-wsgi
+opentelemetry-instrumentation-aiohttp-client==0.67b1
+    # via petrosa-socket-client
+opentelemetry-instrumentation-aiohttp-server==0.67b1
+    # via petrosa-socket-client
+opentelemetry-instrumentation-asyncio==0.67b1
+    # via petrosa-socket-client
+opentelemetry-instrumentation-dbapi==0.67b1
+    # via
+    #   opentelemetry-instrumentation-sqlite3
+    #   petrosa-socket-client
+opentelemetry-instrumentation-exceptions==0.67b1
+    # via petrosa-socket-client
+opentelemetry-instrumentation-grpc==0.67b1
+    # via petrosa-socket-client
 opentelemetry-instrumentation-logging==0.67b1
     # via petrosa-otel
 opentelemetry-instrumentation-requests==0.67b1
     # via petrosa-otel
+opentelemetry-instrumentation-sqlite3==0.67b1
+    # via petrosa-socket-client
+opentelemetry-instrumentation-structlog==0.67b1
+    # via petrosa-socket-client
+opentelemetry-instrumentation-threading==0.67b1
+    # via petrosa-socket-client
+opentelemetry-instrumentation-tortoiseorm==0.67b1
+    # via petrosa-socket-client
+opentelemetry-instrumentation-urllib==0.67b1
+    # via petrosa-socket-client
 opentelemetry-instrumentation-urllib3==0.67b1
     # via petrosa-otel
+opentelemetry-instrumentation-wsgi==0.67b1
+    # via petrosa-socket-client
 opentelemetry-proto==1.46.1
     # via
     #   opentelemetry-exporter-otlp-proto-common
@@ -99,14 +149,28 @@ opentelemetry-sdk==1.46.1
 opentelemetry-semantic-conventions==0.67b1
     # via
     #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-aiohttp-client
+    #   opentelemetry-instrumentation-aiohttp-server
+    #   opentelemetry-instrumentation-asyncio
+    #   opentelemetry-instrumentation-dbapi
+    #   opentelemetry-instrumentation-exceptions
+    #   opentelemetry-instrumentation-grpc
     #   opentelemetry-instrumentation-logging
     #   opentelemetry-instrumentation-requests
+    #   opentelemetry-instrumentation-structlog
+    #   opentelemetry-instrumentation-tortoiseorm
+    #   opentelemetry-instrumentation-urllib
     #   opentelemetry-instrumentation-urllib3
+    #   opentelemetry-instrumentation-wsgi
     #   opentelemetry-sdk
 opentelemetry-util-http==0.67b1
     # via
+    #   opentelemetry-instrumentation-aiohttp-client
+    #   opentelemetry-instrumentation-aiohttp-server
     #   opentelemetry-instrumentation-requests
+    #   opentelemetry-instrumentation-urllib
     #   opentelemetry-instrumentation-urllib3
+    #   opentelemetry-instrumentation-wsgi
 orjson==3.13.0
     # via petrosa-socket-client
 packaging==26.4
@@ -178,6 +242,12 @@ websockets==17.4
 wrapt==2.5.2
     # via
     #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-aiohttp-client
+    #   opentelemetry-instrumentation-aiohttp-server
+    #   opentelemetry-instrumentation-asyncio
+    #   opentelemetry-instrumentation-dbapi
+    #   opentelemetry-instrumentation-grpc
+    #   opentelemetry-instrumentation-threading
     #   opentelemetry-instrumentation-urllib3
 yarl==1.25.1
     # via aiohttp
