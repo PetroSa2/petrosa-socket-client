@@ -2,6 +2,7 @@
 Unit tests for message models.
 """
 
+import json
 from datetime import datetime
 from unittest import mock
 
@@ -84,11 +85,90 @@ class TestWebSocketMessage:
         assert isinstance(json_str, str)
 
         # Parse back to verify
-        import json
-
         parsed = json.loads(json_str)
         assert parsed["stream"] == "btcusdt@trade"
         assert parsed["data"] == {"price": "50000"}
+
+    def test_to_json_depth_exact_compact_text(self) -> None:
+        """Nested depth payloads serialize to compact JSON."""
+        data = json.loads('{"e": "depthUpdate", "b": [["0.0024", "10"]], "a": []}')
+        message = DepthMessage(
+            stream="btcusdt@depth20@100ms",
+            data=data,
+            timestamp="2024-01-02T03:04:05.000006Z",
+            message_id="id-1",
+        )
+
+        with mock.patch(
+            "socket_client.models.message.TRACE_PROPAGATION_AVAILABLE", False
+        ):
+            json_str = message.to_json()
+
+        assert json_str == (
+            '{"stream":"btcusdt@depth20@100ms",'
+            '"data":{"e":"depthUpdate","b":[["0.0024","10"]],"a":[]},'
+            '"timestamp":"2024-01-02T03:04:05.000006Z","message_id":"id-1",'
+            '"source":"binance-websocket","version":"1.0"}'
+        )
+
+    @pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity", "1e999"])
+    def test_to_json_non_finite_becomes_null(self, token: str) -> None:
+        """Non-finite floats are written as null, other fields unchanged."""
+        data = json.loads(f'{{"x": {token}, "n": [{{"y": {token}}}], "k": "NaN"}}')
+        message = WebSocketMessage(stream="s", data=data)
+
+        def reject(constant: str) -> None:
+            raise AssertionError(f"invalid JSON token: {constant}")
+
+        parsed = json.loads(message.to_json(), parse_constant=reject)
+
+        assert parsed["data"] == {"x": None, "n": [{"y": None}], "k": "NaN"}
+        assert parsed["stream"] == "s"
+
+    def test_to_json_unicode_is_not_escaped(self) -> None:
+        """Accents, CJK and emoji are written as raw characters."""
+        data = json.loads('{"t": "\\u00e9 \\u4e2d \\ud83d\\ude80"}')
+
+        json_str = WebSocketMessage(stream="s", data=data).to_json()
+
+        assert "\u00e9 \u4e2d \U0001f680" in json_str
+        assert "\\u" not in json_str
+
+    def test_to_json_lone_surrogate_fails_on_encode(self) -> None:
+        """A lone surrogate cannot be encoded for publishing."""
+        data = json.loads('{"t": "\\ud800"}')
+
+        json_str = WebSocketMessage(stream="s", data=data).to_json()
+
+        with pytest.raises(UnicodeEncodeError) as error:
+            json_str.encode("utf-8")
+        assert error.value.reason == "surrogates not allowed"
+
+    @pytest.mark.parametrize("number", [2**63, 2**64, -(2**63) - 1])
+    def test_to_json_big_integers_keep_digits(self, number: int) -> None:
+        """Integers beyond 64 bits keep their exact digits."""
+        data = json.loads(f'{{"n": {number}}}')
+
+        json_str = WebSocketMessage(stream="s", data=data).to_json()
+
+        assert f'"n":{number}' in json_str
+
+    @pytest.mark.parametrize("token", ["1e-07", "1e22", "0.1", "-0.0"])
+    def test_to_json_floats_round_trip(self, token: str) -> None:
+        """Floats parse back to the same value."""
+        data = json.loads(f'{{"f": {token}}}')
+
+        json_str = WebSocketMessage(stream="s", data=data).to_json()
+
+        assert repr(json.loads(json_str)["data"]["f"]) == repr(float(token))
+
+    def test_to_json_datetime_timestamp(self) -> None:
+        """A datetime timestamp is written as an ISO string ending in Z."""
+        message = WebSocketMessage(
+            stream="s", data={}, timestamp=datetime(2024, 1, 2, 3, 4, 5)
+        )
+
+        assert json.loads(message.to_json())["timestamp"] == "2024-01-02T03:04:05Z"
 
 
 @pytest.mark.unit

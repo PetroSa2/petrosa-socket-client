@@ -5,10 +5,10 @@ This module defines the data structures for WebSocket messages
 with validation using Pydantic.
 """
 
+import json
 from datetime import datetime
 from typing import Any, Optional
 
-import orjson
 from pydantic import BaseModel, Field, validator
 
 # Try to import trace context propagation (graceful fallback if not available)
@@ -70,7 +70,18 @@ class WebSocketMessage(BaseModel):
 
     def to_json(self) -> str:
         """Convert to JSON string."""
-        return orjson.dumps(self.to_nats_message()).decode("utf-8")
+        message = self.to_nats_message()
+        options: dict[str, Any] = {
+            "ensure_ascii": False,
+            "separators": (",", ":"),
+            "allow_nan": False,
+        }
+        try:
+            return json.dumps(message, **options)
+        except ValueError:
+            # NaN and Infinity are not valid JSON: write them as null.
+            cleaned = json.loads(json.dumps(message), parse_constant=lambda _: None)
+            return json.dumps(cleaned, **options)
 
 
 class TradeMessage(WebSocketMessage):
