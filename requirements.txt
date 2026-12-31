@@ -177,7 +177,7 @@ packaging==26.4
     # via opentelemetry-instrumentation
 paho-mqtt==2.2.0
     # via asyncio-mqtt
-petrosa-otel==1.2.1
+petrosa-otel==1.2.2
     # via petrosa-socket-client
 prometheus-client==0.26.0
     # via petrosa-socket-client
